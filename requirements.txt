@@ -2,3 +2,8 @@ ruff
 fastapi
 uvicorn
 pydantic
+pytest
+numpy
+pandas
+scipy
+
