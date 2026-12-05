@@ -1,9 +1,9 @@
+import os
 from typing import Any
 
-import os
 import requests
 
-NVD_API_URL = "[https://services.nvd.nist.gov/rest/json/cves/2.0](https://services.nvd.nist.gov/rest/json/cves/2.0)"
+NVD_API_URL = "https://services.nvd.nist.gov/rest/json/cves/2.0"
 REQUEST_TIMEOUT = (3.05, 10)
 
 
