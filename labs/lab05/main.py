@@ -52,7 +52,7 @@ def run_pipeline(input_dir: Path, output_dir: Path) -> None:
     if not input_dir.exists() or not input_dir.is_dir():
         raise FileNotFoundError(f"Каталог вхідних даних не існує: '{input_dir}'")
 
-    # Перевірка цільового каталогу до початку обробки
+
     if output_dir.exists():
         if not output_dir.is_dir():
             raise OSError(f"Цільовий шлях не є каталогом: '{output_dir}'")
@@ -61,7 +61,7 @@ def run_pipeline(input_dir: Path, output_dir: Path) -> None:
                 f"Цільовий каталог '{output_dir}' не порожній. Перезапис заборонено."
             )
 
-    # 1. Читання UTF-8 файлів у визначеному порядку та парсинг HTML
+
     raw_records: list[dict[str, str | int]] = []
     for filename in INPUT_FILES:
         file_path = input_dir / filename
@@ -80,18 +80,18 @@ def run_pipeline(input_dir: Path, output_dir: Path) -> None:
 
     raw_df = pd.DataFrame(raw_records, columns=RAW_COLUMNS)
 
-    # 2. Очищення та контроль якості
+
     clean_df, rejected_df, quality = clean_records(raw_df)
     if clean_df.empty:
         raise ValueError(
             f"Після очищення даних із '{input_dir}' не залишилося жодного придатного рядка."
         )
 
-    # 3. Групове зведення та обчислення NumPy
+
     group_summary_df = build_group_summary(clean_df, threshold=THRESHOLD_Y)
     numpy_summary = compute_numpy_summary(clean_df)
 
-    # 4. Кореляція Пірсона та підготовка summary.json
+
     correlation = compute_correlations(clean_df)
     summary_payload = build_summary_payload(
         variant=EXPECTED_VARIANT,
@@ -101,7 +101,7 @@ def run_pipeline(input_dir: Path, output_dir: Path) -> None:
         correlation=correlation,
     )
 
-    # 5. Створення каталогу результатів та запис усіх чотирьох файлів
+    
     try:
         output_dir.mkdir(parents=True, exist_ok=True)
         save_cleaning_results(clean_df, rejected_df, output_dir)

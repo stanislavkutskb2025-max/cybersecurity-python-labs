@@ -69,7 +69,7 @@ def clean_records(
 
         reason: str | None = None
 
-        # 1. Перевірка обов'язкових полів
+
         if not record_id:
             reason = "Порожній record_id"
         elif not _is_valid_date(observed_at):
@@ -77,7 +77,7 @@ def clean_records(
         elif group not in VALID_GROUPS:
             reason = f"Неприпустиме значення group: '{group}'"
         else:
-            # 2. Перетворення x та відомих значень y
+
             x_num = _parse_non_negative_float(x_raw)
             if x_num is None:
                 reason = f"Некоректне значення x: '{x_raw}'"
@@ -88,7 +88,7 @@ def clean_records(
                 if y_num is None:
                     reason = f"Некоректне значення y: '{y_raw}'"
 
-        # 3. Відхилення непридатних рядків
+
         if reason is not None:
             rejected_row = {col: row.get(col, "") for col in RAW_COLUMNS}
             rejected_row["reason"] = reason
@@ -225,7 +225,7 @@ def _compute_pair_correlation(df: pd.DataFrame) -> dict[str, int | float | str |
     paired = df[["x", "y"]].dropna()
     pairs_count = int(len(paired))
 
-    # 1. Спочатку перевіряємо кількість повних пар
+
     if pairs_count < 3:
         return {
             "pairs": pairs_count,
@@ -236,7 +236,7 @@ def _compute_pair_correlation(df: pd.DataFrame) -> dict[str, int | float | str |
     x_vals = paired["x"].to_numpy(dtype=float)
     y_vals = paired["y"].to_numpy(dtype=float)
 
-    # 2. Потім перевіряємо сталість стовпців
+
     if np.ptp(x_vals) == 0.0 or np.ptp(y_vals) == 0.0:
         return {
             "pairs": pairs_count,
@@ -244,7 +244,7 @@ def _compute_pair_correlation(df: pd.DataFrame) -> dict[str, int | float | str |
             "status": "constant_input",
         }
 
-    # 3. Обчислюємо кореляцію Пірсона та перевіряємо скінченність
+
     res = pearsonr(x_vals, y_vals)
     r_val = float(res.statistic)
 
