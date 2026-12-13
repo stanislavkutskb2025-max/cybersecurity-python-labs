@@ -56,7 +56,6 @@ def _parse_non_negative_float(value: str) -> float | None:
 def clean_records(
     raw_df: pd.DataFrame,
 ) -> tuple[pd.DataFrame, pd.DataFrame, dict[str, int]]:
-    """Завдання 2: застосовує правила розділу 3.3, повертає (clean_df, rejected_df, quality)."""
     valid_rows: list[dict[str, object]] = []
     rejected_rows: list[dict[str, object]] = []
 
@@ -113,7 +112,6 @@ def clean_records(
         valid_df["x"] = pd.to_numeric(valid_df["x"], errors="raise")
         valid_df["y"] = pd.to_numeric(valid_df["y"], errors="coerce")
 
-        # 4. Видалення дублікатів за record_id (залишається перша поява)
         before_dedup = len(valid_df)
         clean_df = valid_df.drop_duplicates(subset=["record_id"], keep="first").copy()
         duplicate_count = before_dedup - len(clean_df)
@@ -148,7 +146,7 @@ def save_cleaning_results(
     rejected_df: pd.DataFrame,
     output_dir: Path,
 ) -> None:
-    """Завдання 2: зберігає clean.csv та rejected.csv у UTF-8 без індексу."""
+
     clean_to_save = clean_df.copy()
     if not clean_to_save.empty:
         clean_to_save["observed_at"] = pd.to_datetime(
@@ -169,7 +167,6 @@ def save_cleaning_results(
 
 
 def build_group_summary(clean_df: pd.DataFrame, threshold: float) -> pd.DataFrame:
-    """Завдання 3: формує групове зведення за таблицею clean_df із порогом T."""
     if clean_df.empty:
         return pd.DataFrame(columns=GROUP_SUMMARY_COLUMNS)
 
@@ -191,7 +188,6 @@ def build_group_summary(clean_df: pd.DataFrame, threshold: float) -> pd.DataFram
 
 
 def compute_numpy_summary(clean_df: pd.DataFrame) -> dict[str, float | None]:
-    """Завдання 3: обчислює середнє та стандартне відхилення (ddof=0) для всіх відомих y."""
     known_y = clean_df["y"].dropna().to_numpy(dtype=float)
 
     if known_y.size == 0:
@@ -212,7 +208,6 @@ def compute_numpy_summary(clean_df: pd.DataFrame) -> dict[str, float | None]:
 
 
 def save_group_summary(group_summary_df: pd.DataFrame, output_dir: Path) -> None:
-    """Завдання 3: зберігає group_summary.csv у UTF-8 без індексу."""
     group_summary_df.to_csv(
         output_dir / "group_summary.csv",
         index=False,
@@ -221,7 +216,6 @@ def save_group_summary(group_summary_df: pd.DataFrame, output_dir: Path) -> None
     )
 
 def _compute_pair_correlation(df: pd.DataFrame) -> dict[str, int | float | str | None]:
-    """Обчислює коефіцієнт кореляції Пірсона для повних пар (x, y) заданого набору."""
     paired = df[["x", "y"]].dropna()
     pairs_count = int(len(paired))
 
@@ -261,7 +255,6 @@ def _compute_pair_correlation(df: pd.DataFrame) -> dict[str, int | float | str |
 
 
 def compute_correlations(clean_df: pd.DataFrame) -> dict[str, object]:
-    """Обчислює кореляцію для всього набору (overall) та кожної групи (by_group)."""
     overall = _compute_pair_correlation(clean_df)
 
     by_group: dict[str, dict[str, int | float | str | None]] = {}
@@ -283,7 +276,7 @@ def build_summary_payload(
     numpy_summary: dict[str, float | None],
     correlation: dict[str, object],
 ) -> dict[str, object]:
-    """Формує словник summary.json за структурою з розділу 6.2."""
+
     return {
         "variant": int(variant),
         "threshold": int(threshold) if isinstance(threshold, int) else float(threshold),
@@ -301,7 +294,6 @@ def build_summary_payload(
 
 
 def save_summary_json(summary_payload: dict[str, object], output_dir: Path) -> None:
-    """Зберігає summary.json у UTF-8 із забороною NaN/Infinity."""
     output_path = output_dir / "summary.json"
     with output_path.open("w", encoding="utf-8") as f:
         json.dump(summary_payload, f, ensure_ascii=False, indent=2, allow_nan=False)
